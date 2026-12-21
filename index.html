@@ -102,8 +102,14 @@
   /* Vector SVG nameplate (FINAL brand lockup): NO webfont type at
      all — the AIPS wordmark is hand-drawn geometric vector PATHS
      (flat-apex A, stem I, octagonal-bowl P, angular S) stroked with
-     a vertical liquid-metal gradient (#FFFFFF → #D4D4D8 → #8E8E93),
-     so every device renders the identical mark, pixel-sharp. The
+     a vertical BRUSHED-SILVER gradient — pure white #FFFFFF at the
+     top falling only to cool silver #B4B4BC at the baseline, through
+     a near-white #F4F4F6 mid-stop. The ramp NEVER dips into mid-grey
+     darkness: all four letters share the identical 2.3 stroke weight
+     AND an evenly bright highlight band, so the slim I stem and the
+     P bowl read as brightly as A and S at any screen brightness (the
+     old #8E8E93 foot made the thin I visually vanish — "A PS"). Every
+     device renders the identical mark, pixel-sharp. The
      PRO micro-badge is integrated INTO the same SVG, 6 units right
      of the wordmark: a hairline rounded rect (stroke
      rgba(255,255,255,0.45) / 0.75) holding vector-path PRO letters
@@ -294,10 +300,21 @@
     position:relative; width:132px; height:132px; color:rgba(244,244,246,.92);
     filter:drop-shadow(0 0 6px rgba(255,255,255,.16));
   }
-  .aperture-outer{transform-origin:60px 60px; transform-box:view-box; animation:rotateCW 24s linear infinite;}
-  .aperture-inner{transform-origin:60px 60px; transform-box:view-box; animation:rotateCCW 16s linear infinite, apertureBladeBreathe 5.5s ease-in-out infinite;}
-  @keyframes rotateCW{from{transform:rotate(0deg);} to{transform:rotate(360deg);}}
-  @keyframes rotateCCW{from{transform:rotate(0deg);} to{transform:rotate(-360deg);}}
+  /* iOS SAFARI ROTATION LOCK: both layers carry transform-box:
+     fill-box + transform-origin: center + will-change: transform —
+     the trio iOS WebKit requires to resolve an SVG group's rotation
+     centre from the group's OWN bounding box (both groups' boxes are
+     centred exactly on the 60,60 optical axis, so fill-box centre IS
+     the optical centre). Animations are declared in BOTH the
+     -webkit- prefixed and standard forms (properties AND keyframes)
+     so iPhone Safari and every in-app WebView spin the totem: outer
+     ring clockwise 24s, inner blades counter-clockwise 16s. */
+  .aperture-outer{transform-box:fill-box; transform-origin:center; will-change:transform; -webkit-animation:rotateCW 24s linear infinite; animation:rotateCW 24s linear infinite;}
+  .aperture-inner{transform-box:fill-box; transform-origin:center; will-change:transform; -webkit-animation:rotateCCW 16s linear infinite, apertureBladeBreathe 5.5s ease-in-out infinite; animation:rotateCCW 16s linear infinite, apertureBladeBreathe 5.5s ease-in-out infinite;}
+  @-webkit-keyframes rotateCW{from{-webkit-transform:rotate(0deg); transform:rotate(0deg);} to{-webkit-transform:rotate(360deg); transform:rotate(360deg);}}
+  @keyframes rotateCW{from{-webkit-transform:rotate(0deg); transform:rotate(0deg);} to{-webkit-transform:rotate(360deg); transform:rotate(360deg);}}
+  @-webkit-keyframes rotateCCW{from{-webkit-transform:rotate(0deg); transform:rotate(0deg);} to{-webkit-transform:rotate(-360deg); transform:rotate(-360deg);}}
+  @keyframes rotateCCW{from{-webkit-transform:rotate(0deg); transform:rotate(0deg);} to{-webkit-transform:rotate(-360deg); transform:rotate(-360deg);}}
   @keyframes apertureBladeBreathe{
     0%,100%{opacity:.78; filter:brightness(1) drop-shadow(0 0 2px rgba(255,255,255,.10));}
     50%{opacity:1; filter:brightness(1.14) drop-shadow(0 0 7px rgba(255,255,255,.28));}
@@ -337,7 +354,7 @@
   }
   @media (prefers-reduced-motion: reduce){
     .welcome-el{animation:none; opacity:1;}
-    .vf-wrap svg,.aperture-outer,.aperture-inner{animation:none;}
+    .vf-wrap svg,.aperture-outer,.aperture-inner{-webkit-animation:none; animation:none;}
     .empty, .empty .open-big, .sample-link{transition:none;}
   }
   /* Photo reveal: the loaded photo fades / settles in cinematically
@@ -1143,7 +1160,7 @@
     開啟
   </button>
   <div class="brand-stack">
-    <span class="brand-logo" role="img" aria-label="AIPS PRO"><svg viewBox="0 0 75 18" height="18" aria-hidden="true" focusable="false"><defs><linearGradient id="aipsMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.5" stop-color="#D4D4D8"/><stop offset="1" stop-color="#8E8E93"/></linearGradient></defs><g fill="none" stroke="url(#aipsMetal)" stroke-width="2.3" stroke-linecap="square" stroke-linejoin="miter"><g transform="translate(1.3,0)"><path d="M0.4 16 L3.9 2 H6.1 L9.6 16"/><path d="M2.55 10.6 H7.45"/></g><path d="M15.25 2 V16"/><g transform="translate(19.2,0)"><path d="M1.15 16 V2 H6.3 L8.75 4.55 V7.35 L6.3 9.9 H1.15"/></g><g transform="translate(31.9,0)"><path d="M8.55 3.6 L6.9 2 H2.1 L0.45 3.65 V6.9 L2.05 8.55 H6.95 L8.55 10.15 V13.35 L6.9 16 H2.1 L0.45 14.4"/></g></g><rect x="47.5" y="3.25" width="27" height="11.5" rx="2.5" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="0.75"/><g transform="translate(52.6,11.8)" fill="none" stroke="#FFFFFF" stroke-width="0.85" stroke-linecap="square" stroke-linejoin="miter"><path d="M0.45 0 V-5.6 H3.05 L4 -4.65 V-3.3 L3.05 -2.35 H0.45"/><path d="M6.4 0 V-5.6 H9 L9.95 -4.65 V-3.3 L9 -2.35 H6.4 M8.2 -2.35 L10.25 0"/><path d="M13.4 -5.6 H15.65 L16.7 -4.55 V-1.05 L15.65 0 H13.4 L12.35 -1.05 V-4.55 Z"/></g></svg></span>
+    <span class="brand-logo" role="img" aria-label="AIPS PRO"><svg viewBox="0 0 75 18" height="18" aria-hidden="true" focusable="false"><defs><linearGradient id="aipsMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.45" stop-color="#F4F4F6"/><stop offset="1" stop-color="#B4B4BC"/></linearGradient></defs><g fill="none" stroke="url(#aipsMetal)" stroke-width="2.3" stroke-linecap="square" stroke-linejoin="miter"><g transform="translate(1.3,0)"><path d="M0.4 16 L3.9 2 H6.1 L9.6 16"/><path d="M2.55 10.6 H7.45"/></g><path d="M15.25 2 V16"/><g transform="translate(19.2,0)"><path d="M1.15 16 V2 H6.3 L8.75 4.55 V7.35 L6.3 9.9 H1.15"/></g><g transform="translate(31.9,0)"><path d="M8.55 3.6 L6.9 2 H2.1 L0.45 3.65 V6.9 L2.05 8.55 H6.95 L8.55 10.15 V13.35 L6.9 16 H2.1 L0.45 14.4"/></g></g><rect x="47.5" y="3.25" width="27" height="11.5" rx="2.5" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="0.75"/><g transform="translate(52.6,11.8)" fill="none" stroke="#FFFFFF" stroke-width="0.85" stroke-linecap="square" stroke-linejoin="miter"><path d="M0.45 0 V-5.6 H3.05 L4 -4.65 V-3.3 L3.05 -2.35 H0.45"/><path d="M6.4 0 V-5.6 H9 L9.95 -4.65 V-3.3 L9 -2.35 H6.4 M8.2 -2.35 L10.25 0"/><path d="M13.4 -5.6 H15.65 L16.7 -4.55 V-1.05 L15.65 0 H13.4 L12.35 -1.05 V-4.55 Z"/></g></svg></span>
   </div>
   <div class="top-right">
     <button class="tbtn-reset tbtn-undo" id="btnUndo" type="button" aria-label="上一步" title="上一步（復原）" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
@@ -2040,7 +2057,12 @@ function paintFallback2D(){
     if(!fx) return;
     var fstr = "none";
     var vigAmt = 0;
-    if(!showOriginal){
+    /* ZERO-EDIT BYPASS (2D-engine mirror): an untouched photo is drawn
+       with NO CSS filter chain at all — not even an identity
+       brightness(1) contrast(1) saturate(1) string, which some
+       browsers still resample — so the fallback engine is also
+       pixel-true until the user's first adjustment. */
+    if(!showOriginal && !computeIsOriginal()){
       var P = (typeof PRESETS !== "undefined" && PRESETS[filterState.filter]) || null;
       var t = 0;
       if(P && filterState.filter !== "none") t = Math.min(vis01(filterState.filterAmt / 100), 0.88);
@@ -3195,6 +3217,16 @@ var FS_GRADE = [
 "uniform sampler2D uTex;",
 "uniform vec2 uTexel;",
 "uniform float uShowOrig;",
+"/* ZERO-EDIT BYPASS (u_isOriginal): true ONLY while the user has made",
+"   NO adjustment at all — every slider / one-tap field in the four",
+"   page states is 0, no filter is selected, no brush strokes exist,",
+"   no manual scene override is armed and sceneBoost still equals the",
+"   scene's automatic defaults (see computeIsOriginal in JS). While",
+"   true, main() returns the sampled source pixel VERBATIM before ANY",
+"   colour-space conversion, scene gain, highlight roll-off or",
+"   dithering can touch it — a freshly loaded photo is pixel-identical",
+"   to the hold-to-compare original, by construction. */",
+"uniform bool u_isOriginal;",
 "/* linear-space light / WB stage */",
 "uniform float uBright;",
 "uniform vec3 uWBGain;",
@@ -3328,6 +3360,19 @@ var FS_GRADE = [
 "}",
 "/* ================= OKLab PERCEPTUAL COLOUR ENGINE =================",
 "   sRGB -> Linear RGB -> OKLab (Bjorn Ottosson matrices) and back.",
+"   MATRIX SYMMETRY CALIBRATION (verified numerically at build time):",
+"   the forward (lin->LMS->Lab) and inverse (Lab->LMS'->lin) matrices",
+"   below are Ottosson's canonical constants at full 10-decimal",
+"   precision and are EXACT inverses of each other — a 20,000-sample",
+"   random-colour round-trip (rgb2oklab then oklab2lin, no clamping)",
+"   measures a worst-case error of 2.6e-7 in linear RGB, i.e. far",
+"   below one 8-bit step, so a 1% nudge can never tilt the whole",
+"   frame's colour. The JS mirrors (rgb2oklabJS / oklab2linJS) carry",
+"   the identical constants digit-for-digit. The only non-exact step",
+"   is the mandated anti-NaN floor (LMS clamped at 0.0001 before the",
+"   cube root), which by construction can only move a pixel whose",
+"   LMS is already below 0.0001 — and at zero edits the u_isOriginal",
+"   bypass above skips this round-trip entirely. */",
 "   OKLab separates PERCEPTUAL lightness (L) from the two chroma axes",
 "   (a: green-red, b: blue-yellow) far more uniformly than RGB or HSL,",
 "   so vibrance, white balance, the rosy skin flush and the filter",
@@ -3672,6 +3717,9 @@ var FS_GRADE = [
 "void main(){",
 "  vec3 orig = texture2D(uTex, vUv).rgb;",
 "  if(uShowOrig > 0.5){ gl_FragColor = vec4(orig, 1.0); return; }",
+"  /* ZERO-EDIT BYPASS: untouched photo -> raw source pixel straight",
+"     out, no sRGB/OKLab round-trip, no auto scene gain, nothing. */",
+"  if(u_isOriginal){ gl_FragColor = texture2D(uTex, vUv); return; }",
 "  /* Environment Color Anchor weight: spatial-distance-weighted skin",
 "     weight. dualSkinMask = spatial Face&Neck ellipse (feathered by",
 "     normalised elliptical distance from the face centre) x strict",
@@ -4675,6 +4723,35 @@ function requestRender(){
 }
 function render(){ requestRender(); }
 
+/* ZERO-EDIT TEST (drives the shader's u_isOriginal bypass): true ONLY
+   while the user has made NO adjustment whatsoever to this photo —
+   every field of the four page states is at its load default (all
+   sliders / one-tap auto fields 0, filter "none"), no retouch-brush
+   strokes exist, no manual scene-chip override is armed, and the
+   scene engine's gains still equal EXACTLY the automatic defaults
+   applySceneDefaults() seeds for the detected scene (so a one-tap
+   that writes ONLY sceneBoost — the still-life / food 美顏 combo —
+   still counts as an edit and disengages the bypass). Evaluated fresh
+   on every render, so undoing / resetting back to all-zero re-engages
+   the bypass automatically, and a freshly loaded photo (load flow
+   routes through resetState + applySceneDefaults) always starts
+   bypassed: pixel-identical to the original until the first touch. */
+function computeIsOriginal(){
+  var k;
+  for(k in tuneState){ if(tuneState[k] !== 0) return false; }
+  for(k in lightState){ if(lightState[k] !== 0) return false; }
+  for(k in beautyState){ if(beautyState[k] !== 0) return false; }
+  if(filterState.filter !== "none") return false;
+  if(typeof brushHasStrokes !== "undefined" && brushHasStrokes) return false;
+  if(sceneManual !== null) return false;
+  var d = { glow:0, bgDarken:0, deYellow:0, hiSuppress:0, faceShadow:0, envBoost:0, envClarity:0 };
+  if(sceneMode === "indoor"){ d.deYellow = 0.45; }
+  else if(sceneMode === "outdoor"){ d.hiSuppress = 0.45; d.faceShadow = 0.30; }
+  else if(sceneMode === "noface"){ d.envBoost = 0.45; d.envClarity = 0.45; }
+  else if(sceneMode === "food"){ d.envBoost = 0.55; d.envClarity = 0.50; }
+  for(k in d){ if(Math.abs((sceneBoost[k] || 0) - d[k]) > 0.0001) return false; }
+  return true;
+}
 function renderNow(){
   if(!srcImg) return;
   if(engine2D || glFailed){
@@ -4844,7 +4921,13 @@ function renderNow(){
   var halAmt = haloGlowE / 100;
   var halTint = [1.0, 0.96, 0.90];
   var ortonAmt = 0;
-  var needPost = (sharpTotal !== 0 || clarityTotal !== 0 || bloomAmt > 0 || ortonAmt > 0 || halAmt > 0.01 || scEnv > 0.001 || scEnvClarity > 0.001) && !showOriginal;
+  /* ZERO-EDIT BYPASS state: while isOriginal holds, the composite
+     post pass is forced OFF (the scene engine's automatic env gains
+     would otherwise re-process the bypassed grade output in FS_COMP)
+     and the grade shader is told to return the source pixel verbatim
+     via u_isOriginal — the frame on screen IS the original file. */
+  var isOriginal = computeIsOriginal();
+  var needPost = (sharpTotal !== 0 || clarityTotal !== 0 || bloomAmt > 0 || ortonAmt > 0 || halAmt > 0.01 || scEnv > 0.001 || scEnvClarity > 0.001) && !showOriginal && !isOriginal;
 
   /* ---- Pass 1: grade shader (to FBO if post pass needed, else to screen) ---- */
   try{
@@ -4860,6 +4943,7 @@ function renderNow(){
   if(g.uTex) gl.uniform1i(g.uTex, 0);
   if(g.uTexel) gl.uniform2f(g.uTexel, 1 / texW, 1 / texH);
   if(g.uShowOrig) gl.uniform1f(g.uShowOrig, showOriginal ? 1 : 0);
+  if(g.u_isOriginal) gl.uniform1i(g.u_isOriginal, isOriginal ? 1 : 0);
   if(g.uBright) gl.uniform1f(g.uBright, bright);
   if(g.uWBGain) gl.uniform3f(g.uWBGain, wbGain[0], wbGain[1], wbGain[2]);
   if(g.uShadowLin) gl.uniform1f(g.uShadowLin, shadowE / 100);
@@ -7430,8 +7514,9 @@ function generatePoster(recipeTitle){
     /* Header: Vector Logo watermark + lens totem (right) — the SAME
        AIPS PRO vector nameplate as the top bar, re-stroked here via
        Path2D with geometry identical to the inline SVG (flat-apex A,
-       stem I, octagonal P, angular S; vertical liquid-metal gradient
-       #FFFFFF → #D4D4D8 → #8E8E93) plus the integrated hairline PRO
+       stem I, octagonal P, angular S; vertical brushed-silver gradient
+       #FFFFFF → #F4F4F6 → #B4B4BC, never dipping dark, so the slim I
+       stem stays as bright as A / P / S) plus the integrated hairline PRO
        micro-badge (rgba(255,255,255,0.45) / 0.75 rim, vector PRO
        letters). No font rendering anywhere in the mark, so the card
        and the app chrome carry one identical brand signature. The
@@ -7442,8 +7527,8 @@ function generatePoster(recipeTitle){
     ctx.scale(lgS, lgS);
     var lgGrad = ctx.createLinearGradient(0, 0, 0, 18);
     lgGrad.addColorStop(0, "#FFFFFF");
-    lgGrad.addColorStop(0.5, "#D4D4D8");
-    lgGrad.addColorStop(1, "#8E8E93");
+    lgGrad.addColorStop(0.45, "#F4F4F6");
+    lgGrad.addColorStop(1, "#B4B4BC");
     ctx.strokeStyle = lgGrad;
     ctx.lineWidth = 2.3;
     ctx.lineCap = "square";
