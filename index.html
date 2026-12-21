@@ -962,6 +962,7 @@
   /* Top Action Bar: FIXED 32px on all four pages — identical three-part
      structure (status micro-text | page shortcut capsule | page reset),
      so switching tabs never shifts anything below it. */
+
   .diag{
     display:flex; align-items:center; gap:8px; margin-bottom:0;
     background:transparent; border:none; border-radius:0;
@@ -997,7 +998,7 @@
        MONOSPACE micro type (10px / tabular numerals), so a line like
        夜間人像 · 78 or 室內人像 · 118 always renders whole at 375px —
        every glyph is one narrow fixed-width cell, never clipped. */
-    flex:0 0 auto; min-width:0;
+    flex:1 1 auto; min-width:0;
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
     font-size:10px; font-weight:400; letter-spacing:.06em; font-variant-numeric:tabular-nums;
     color:rgba(255,255,255,.82);
@@ -1005,7 +1006,7 @@
     /* Status copy is NEVER truncated: the filter bar no longer carries
        the 全部 / 我的 / ＋存為配方 duplicates, so ● 人臉已鎖定 · 78 always
        renders whole — overflow visible, no ellipsis, ever. */
-    white-space:nowrap; overflow:visible; text-overflow:clip;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   /* Bidirectional swap micro-glyph inside the scene label (e.g.
      室內人像 ⇄ · 118): hairline-fine and dimmed so it reads as a
@@ -1508,9 +1509,9 @@
     <div class="filters" id="filterGrid"></div>
     <div class="slider-zone" id="filterCtl">
       <div class="pill-row">
-        <div class="float-pill"><span>濾鏡強度</span><span class="pill-sep">·</span><output id="outFilterAmt">82%</output></div>
+        <div class="float-pill"><span>濾鏡強度</span><span class="pill-sep">·</span><output id="outFilterAmt">75%</output></div>
       </div>
-      <input type="range" id="rngFilterAmt" min="0" max="100" value="82" step="1" data-spectrum="mono" aria-label="濾鏡強度">
+      <input type="range" id="rngFilterAmt" min="0" max="100" value="75" step="1" data-spectrum="mono" aria-label="濾鏡強度">
       <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="major"></i><i></i><i></i><i></i><i></i><i class="major"></i><i></i><i></i><i></i><i></i><i class="major"></i><i></i><i></i><i></i><i></i><i class="major"></i></div>
     </div>
 </section>
@@ -1572,6 +1573,7 @@
   </div>
 </div>
 <!-- 自定義配方刪除確認 -->
+
 <div class="modal-veil" id="presetDelModal" hidden>
   <div class="modal-card" role="dialog" aria-label="刪除配方">
     <h3>刪除這個配方？</h3>
@@ -1764,7 +1766,7 @@ var hslFromAutoTune = false;
    S-curve gains — tuneState is never written by the light page. */
 var lightState  = { fill:0, halo:0, shadow:0, wb:0, highProtect:0, conAuto:0, blackAuto:0, sCurve:0 };
 var tuneState   = { exp:0, con:0, sat:0, warm:0, brill:0, high:0, shadPro:0, blackPt:0, conPro:0, vib:0, warmPro:0, clarity:0, sharpPro:0, vig:0, grainU:0, haloGlow:0 };
-var filterState = { filter:"none", filterAmt:82 };
+var filterState = { filter:"none", filterAmt:75 };
 /* ============ UNIFIED FILTER INDEX PIPELINE (rebuild) ============
    ONE canonical addressing scheme for the whole filter system: an
    INTEGER index 0..15. Cards never pass string keys into the render
@@ -1833,7 +1835,7 @@ var FILTER_CSS = [
 /* The unified filter state the render pipeline reads: integer index
    + float amount. filterState above stays the persistence shape;
    the two are kept in lockstep (see header). */
-var state = { filterIndex: 0, filterAmount: 0.82 };
+var state = { filterIndex: 0, filterAmount: 0.75 };
 var lastFilterApplyIndex = -1, lastFilterApplyT = 0;
 /* applyFilterByIndex(index) — THE single filter-selection entry.
    Every card tap (and, through the selectFilter adapter, the random
@@ -3397,7 +3399,7 @@ function paintFallback2D(targetCanvas){
           /* PURE BILATERAL SATIN (2D mirror of the清零重構）: the
              plate alone, plus 75% of the original high-frequency
              layer (orig - plate) re-added verbatim. */
-          var hfKeep2 = 0.52;
+          var hfKeep2 = 0.72;
           nr = nr + ((blurPx[pi] + (r0 - blurPx[pi]) * hfKeep2) - nr) * kS;
           ng = ng + ((blurPx[pi + 1] + (g0 - blurPx[pi + 1]) * hfKeep2) - ng) * kS;
           nb = nb + ((blurPx[pi + 2] + (b0 - blurPx[pi + 2]) * hfKeep2) - nb) * kS;
@@ -3456,8 +3458,8 @@ function paintFallback2D(targetCanvas){
           var linW = [Math.pow(Math.max(nr, 0.01) / 255, 2.2), Math.pow(Math.max(ng, 0.01) / 255, 2.2), Math.pow(Math.max(nb, 0.01) / 255, 2.2)];
           var labW2 = rgb2oklabJS(linW);
           var midW2 = Math.min(1, Math.max(0, 1 - Math.abs(labW2[0] - 0.62) * 2.1));
-          labW2[2] -= 0.055 * midW2;
-          labW2[0] += 0.045 * midW2;
+          labW2[2] -= 0.030 * midW2;
+          labW2[0] += 0.025 * midW2;
           var linW2 = oklab2linJS(labW2);
           var cwK2 = skinW * midW2 * Math.min(1, satinV + wrinkleV + rosyV);
           if(cwK2 > 0.001){
@@ -3784,7 +3786,6 @@ function proceedLoad(img, loadedToast){
     try{ buildFilterThumbs(); }catch(err){ console.error(err); }
     landmarksActive = false;
     try{ detectFaces(); }catch(err){ console.error(err); }
-    try{ loadFaceLandmarker(); }catch(err){ console.error(err); }
     try{
       renderNow();
       refreshOrigOverlay(); /* if the split comparator is on, redraw the original overlay for the new photo */
@@ -5564,7 +5565,6 @@ var FS_GRADE = [
 "        lipZ = max(lipZ, softZoneMask(f, 0.64, 0.88, 0.32, 0.68, 0.30));",
 "        }",
 "      }",
-"      float foldZone = uFaceCount > 0 ? max(eyeZ, foldZ) : 1.0;",
 "        /* PURE BILATERAL SATIN: see the formula below - the plate",
 "           is the bilateral output alone and 75% of the original",
 "           high-frequency layer is re-added verbatim. */",
@@ -5576,36 +5576,9 @@ var FS_GRADE = [
 "           high-frequency layer (orig - bil: pores, lash roots, lip",
 "           lines) is re-added verbatim, so skin is smoothed in tone",
 "           only and keeps 75% of its real pore texture. */",
-"        vec3 freqSep = bil + (orig - bil) * 0.52;",
+"        vec3 freqSep = bil + (orig - bil) * 0.72;",
 "        col = mix(col, freqSep, uSatin * keep * (uHasLandmarks > 0.5 ? lmMask.r : 1.0));",
 "      }",
-"      if(uWrinkle > 0.0){",
-"        float crease = (blLum - luma(col)) * 255.0;",
-"        if(crease > 4.0){",
-"          float liftK = uWrinkle * min(1.0, crease / 38.0) * 0.90 * foldZone;",
-"          col = mix(col, bil, liftK);",
-"          col += (uWrinkle * 16.0 / 255.0) * vec3(1.0, 0.96, 0.9) * foldZone;",
-"        }",
-"        col += (uWrinkle * 17.0 / 255.0) * vec3(1.0, 0.96, 0.9) * eyeZ;",
-"        /* EYE & CONTOUR CLARITY: the pixel's OWN high-frequency",
-"           layer (orig - bil) is amplified only inside the soft eye",
-"           band (x0.55) and the facial contour rim (x0.35), plus a",
-"           whisper of screen-style catchlight in the eye band whose",
-"           gain self-extinguishes toward white — eyes read clearer,",
-"           features more sculpted, zero effect outside the face. */",
-"        vec3 hfOwn = orig - bil;",
-"        col += hfOwn * (ecZ.x * 0.78 + ecZ.y * 0.52) * uWrinkle;",
-"        /* 3D HIGHLIGHT RESHAPE — NOSE BRIDGE & TEAR TROUGH: the",
-"           soft nose-bridge band takes a screen-style lift that",
-"           self-extinguishes toward white (a reflector card down",
-"           the centre of the face — the mid-face stands up in 3D",
-"           instead of the whole face going flat-white), and the",
-"           under-eye triangle (foldZ) receives the same treatment",
-"           at a gentler weight, so tear-trough shadow reads rested,",
-"           not erased. Both exit through the gated output below,",
-"           so nothing outside the skin gate is ever lifted. */",
-"      }",
-"      /* Water-gloss screenLift REMOVED from beauty: beauty never whitens - it only refines skin texture and flush. */",
 "      /* GATED OUTPUT — the exit of the satin / wrinkle / eye stage:",
 "         col = mix(orig, col, gate). gate == 0.0 (all background)",
 "         returns orig unchanged, bit-for-bit; fractional weights",
@@ -5679,8 +5652,8 @@ var FS_GRADE = [
 "    if(skin > 0.001 && (uSatin > 0.0 || uWrinkle > 0.0 || uRosy > 0.0)){",
 "      vec3 labW = rgb2oklab(s2l(clamp(col, 0.0, 1.0)));",
 "      float midW = clamp(1.0 - abs(labW.x - 0.62) * 2.1, 0.0, 1.0);",
-"      labW.z -= 0.055 * midW;",
-"      labW.x += 0.045 * midW;",
+"      labW.z -= 0.030 * midW;",
+"      labW.x += 0.025 * midW;",
 "      vec3 coolW = l2s(max(oklab2lin(labW), vec3(0.0)));",
 "      col = mix(col, coolW, (uHasLandmarks > 0.5 ? lmMask.r : skin) * midW * clamp(uSatin + uWrinkle + uRosy, 0.0, 1.0));",
 "    }",
@@ -7132,7 +7105,7 @@ function renderNow(){
   gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, faceMaskTexture());
   gl.activeTexture(gl.TEXTURE0);
   if(g.uFaceMaskTex) gl.uniform1i(g.uFaceMaskTex, 4);
-  if(g.uHasLandmarks) gl.uniform1f(g.uHasLandmarks, landmarksActive ? 1 : 0);
+  if(g.uHasLandmarks) gl.uniform1f(g.uHasLandmarks, 0); /* landmark mask path retired: full-frame curves only */
   if(g.uBrushAmt) gl.uniform1f(g.uBrushAmt, brushHasStrokes ? (beautyState.brush || 0) / 100 : 0);
   if(g.uFaces) gl.uniform4fv(g.uFaces, faceArr);
   if(g.uFaceCount) gl.uniform1i(g.uFaceCount, faceDetected ? Math.min(5, faces.length) : 0);
@@ -9116,8 +9089,8 @@ function resetTunePage(){
   hslFromAutoTune = false;
 }
 function resetFilterPage(){
-  filterState.filter = "none"; filterState.filterAmt = 82;
-  $("rngFilterAmt").value = 82;
+  filterState.filter = "none"; filterState.filterAmt = 75;
+  $("rngFilterAmt").value = 75;
   $("outFilterAmt").textContent = "40%";
   paintRange($("rngFilterAmt"));
   $("rngFilterAmt").disabled = true;
@@ -9190,103 +9163,17 @@ function resetParams(){ resetState(true); }
 
 /* ================================================================
    ARCHITECTURE MODULES (commercial rebuild)
-   1) MediaPipe FaceLandmarker (468 pts) -> RGB semantic mask tex
-   2) Beauty channels in FS_GRADE read uFaceMaskTex (R/G/B)
-   3) Optical fill / spotlight in FS_GRADE (gamma + rolloff)
-   4) 3D LUT engine: HALD 16^3 baked in JS + .cube import
-   Every external load is timeout-raced and failure-silent: the
-   existing detection / grading pipeline always keeps working.
-   ================================================================ */
+   FULL-FRAME SMOOTH CURVES ONLY: no landmark masks, no local
+   circular composites, no baked bases - every effect is a
+   continuous full-frame function in the realtime grade pass,
+   so tilted heads can never produce pasted-on patches.
+   (The landmark / LUT / glfx-bake engines were retired after
+   on-device tests showed mask misalignment artefacts.)
+   */
 var faceLandmarker = null, landmarkerState = "idle"; /* idle|loading|ready|failed */
 var landmarksActive = false, faceMaskCanvas = null, faceMaskTexGL = null, faceMaskDirty = false;
 
-function loadFaceLandmarker(){
-  if(landmarkerState === "ready" || landmarkerState === "loading") { if(landmarkerState === "ready") runLandmarkerDetect(); return; }
-  landmarkerState = "loading";
-  var timeout = new Promise(function(_, rej){ setTimeout(function(){ rej(new Error("landmarker timeout")); }, 9000); });
-  var load = (async function(){
-    var vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
-    var fileset = await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
-    return await vision.FaceLandmarker.createFromOptions(fileset, {
-      baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task" },
-      runningMode: "IMAGE", numFaces: 3, outputFaceBlendshapes: false
-    });
-  })();
-  Promise.race([load, timeout]).then(function(lm){
-    faceLandmarker = lm; landmarkerState = "ready"; runLandmarkerDetect();
-  }).catch(function(){ landmarkerState = "failed"; faceLandmarker = null; });
-}
-function runLandmarkerDetect(){
-  if(landmarkerState !== "ready" || !faceLandmarker || !srcImg) return;
-  try{
-    var res = faceLandmarker.detect(srcImg);
-    var lm = res && res.faceLandmarks && res.faceLandmarks[0];
-    if(lm && lm.length >= 468){ buildFaceMask(lm); render(); }
-  }catch(e){ /* silent: fallback detection stays in charge */ }
-}
-var LM_EYE_L = [33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246];
-var LM_EYE_R = [362,382,381,380,374,373,390,249,263,466,388,387,386,385,384,398];
-var LM_BROW_L = [70,63,105,66,107,55,65,52,53,46];
-var LM_BROW_R = [336,296,334,293,300,276,283,282,295,285];
-var LM_LIPS = [61,146,91,181,84,17,314,405,321,375,291,308,324,318,402,317,14,87,178,88,95,78,191,80,81,82,13,312,311,310,415];
-var LM_NOSE = [6,197,195,5,4];
-function lmHull(pts){
-  var P = pts.slice().sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; });
-  if(P.length < 3) return P;
-  function cross(o, a, b){ return (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]); }
-  var lo = [], hi = [], i, h;
-  for(i = 0; i < P.length; i++){ while(lo.length >= 2 && cross(lo[lo.length-2], lo[lo.length-1], P[i]) <= 0) lo.pop(); lo.push(P[i]); }
-  for(i = P.length - 1; i >= 0; i--){ while(hi.length >= 2 && cross(hi[hi.length-2], hi[hi.length-1], P[i]) <= 0) hi.pop(); hi.push(P[i]); }
-  lo.pop(); hi.pop(); return lo.concat(hi);
-}
-function lmFeather(c){
-  /* Feather radius ~4px at 512 (was ~12px): the mask now stays
-     strictly inside the skin and never bleeds into hair or the
-     background - the beauty fog source is gone. */
-  var S = c.width, tmp = document.createElement("canvas");
-  tmp.width = tmp.height = 300;
-  var tx = tmp.getContext("2d"); tx.imageSmoothingEnabled = true;
-  tx.drawImage(c, 0, 0, 300, 300);
-  var x = c.getContext("2d"); x.clearRect(0, 0, S, S); x.imageSmoothingEnabled = true;
-  x.drawImage(tmp, 0, 0, S, S);
-}
-function buildFaceMask(lm){
-  var S = 512;
-  function mk(){ var c = document.createElement("canvas"); c.width = S; c.height = S; return c; }
-  var cR = mk(), cG = mk(), cB = mk();
-  var xR = cR.getContext("2d"), xG = cG.getContext("2d"), xB = cB.getContext("2d");
-  function P(i){ return [lm[i].x * S, lm[i].y * S]; }
-  function poly(ctx, idxs){ ctx.beginPath(); for(var k = 0; k < idxs.length; k++){ var pt = P(idxs[k]); if(k === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]); } ctx.closePath(); ctx.fill(); }
-  function radial(ctx, cx, cy, r, a){
-    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-    g.addColorStop(0, "rgba(255,255,255," + a + ")");
-    g.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-  }
-  /* R - pure skin: face-oval hull minus eyes / brows / lips */
-  var pts = lm.map(function(q){ return [q.x * S, q.y * S]; });
-  var hull = lmHull(pts);
-  xR.fillStyle = "#fff"; xR.beginPath();
-  hull.forEach(function(pt, k){ if(k === 0) xR.moveTo(pt[0], pt[1]); else xR.lineTo(pt[0], pt[1]); });
-  xR.closePath(); xR.fill();
-  xR.globalCompositeOperation = "destination-out";
-  poly(xR, LM_EYE_L); poly(xR, LM_EYE_R); poly(xR, LM_BROW_L); poly(xR, LM_BROW_R); poly(xR, LM_LIPS);
-  xR.globalCompositeOperation = "source-over";
-  /* G - sculptural gloss: nose bridge line + cheekbone peaks */
-  LM_NOSE.forEach(function(ix){ var pt = P(ix); radial(xG, pt[0], pt[1], 30, 0.85); });
-  [116, 345].forEach(function(ix){ var pt = P(ix); radial(xG, pt[0], pt[1], 58, 0.9); });
-  /* B - blush: apple-of-cheek centres, wide feather */
-  [50, 280].forEach(function(ix){ var pt = P(ix); radial(xB, pt[0], pt[1], 74, 0.95); });
-  lmFeather(cR); lmFeather(cG); lmFeather(cB);
-  var out = mk(), xo = out.getContext("2d");
-  var dR = xR.getImageData(0, 0, S, S), dG = xG.getImageData(0, 0, S, S), dB = xB.getImageData(0, 0, S, S);
-  var img = xo.createImageData(S, S), dd = img.data;
-  for(var i = 0; i < dd.length; i += 4){
-    dd[i] = dR.data[i]; dd[i + 1] = dG.data[i]; dd[i + 2] = dB.data[i]; dd[i + 3] = 255;
-  }
-  xo.putImageData(img, 0, 0);
-  faceMaskCanvas = out; faceMaskDirty = true; landmarksActive = true;
-}
+
 var dummyTexGL = null;
 function dummyTexture(){
   if(!gl) return null;
@@ -9333,12 +9220,13 @@ function runBeautyOnly(){
     toast("靜物／美食場景不套用人像美顏 — 美顏參數已歸零");
     return;
   }
-  beautyState.satin = 78;
-  beautyState.wrinkle = 55;
-  beautyState.rosy = 24;
+  beautyState.satin = 38;
+  beautyState.wrinkle = 25;
+  beautyState.rosy = 12;
+  tuneState.warmPro = -8;
   syncShared(); render();
   pushHistory();
-  toast("一鍵冷白水光美顏完成 — 絲滑磨皮 78% · 眼周提亮 55% · 雙頰氣色 24%");
+  toast("一鍵美顏完成 — 全圖雙邊磨皮 38% · 高頻保留 72% · 全圖去黃 -8");
 }
 $("btnAutoBeauty").addEventListener("click", runBeautyOnly);
 function runLightOnly(){
@@ -9371,15 +9259,15 @@ function runLightOnly(){
      fill 34 (portrait-ellipse gamma in the shader), shadow 26,
      wb 26 (cool-white reflector temperature), highProtect 18. */
   resetLightPage();
-  lightState.fill = 68;
-  lightState.shadow = 24;
-  lightState.halo = 35;
-  lightState.wb = 36;
+  lightState.fill = 28;
+  lightState.shadow = 10;
+  lightState.halo = 0;
+  lightState.wb = 16;
   lightState.highProtect = 25;
   lightState.conAuto = 0;
   lightState.blackAuto = 0;
   lightState.sCurve = 0;
-  var notes = ["強力離機閃補光 +68%", "人像聚光 +35%", "冷白去黃 -36%", "高光保護 -25%"];
+  var notes = ["全圖柔光提亮 +28%", "暗部微提 +10%", "冷白去黃 -16%", "高光保護 -25%"];
   syncShared(); render(); updateDiag();
   pushHistory();
   toast("一鍵智能補光完成 — " + notes.join(" · "));
@@ -9451,14 +9339,14 @@ function runTuneOnly(){
   var modernCool = false;
   if(!stillLife && ((analysis.warmRatio || 1) > 1.08 || (analysis.avgLum || 255) < 120)){
     modernCool = true;
-    exp = 14; high = -26; shadPro = 22; conProV = 14; blackPt = 6; wpOverride = -42;
+    exp = 6; high = -20; shadPro = 12; conProV = 8; blackPt = 4; wpOverride = -20;
   }
   tuneState.exp = exp;
   tuneState.high = high;
   tuneState.shadPro = shadPro;
   tuneState.blackPt = blackPt;
   tuneState.conPro = conProV;
-  if(modernCool){ tuneState.vib = 18; tuneState.clarity = 14; }
+  if(modernCool){ tuneState.vib = 12; tuneState.clarity = 8; }
   var wp = 0;
   /* De-yellowing stays restrained (-8..-12, never -20): night street-light warmth is atmosphere, not a defect to bleach out. */
   if(wpOverride !== null) wp = wpOverride;
@@ -9476,12 +9364,19 @@ function runTuneOnly(){
   toast(stillLife
     ? (sceneMode === "food" ? "美食自動校正" : "靜物自動校正") + " — 微反差 +34 · 自然飽和 +" + tuneState.vib + " · 曝光 " + (exp > 0 ? "+" : "") + exp
     : nightProtected
-    ? "自動校正完成 — 強力去黃還原：曝光 +14 · 高光 -26 · 陰影 +22 · 對比 +14 · 黑點 +6 · 色溫 -42 · 自然飽和 +18 · 清晰度 +14"
+    ? "自動校正完成 — 全圖平衡調色：曝光 +6 · 高光 -20 · 陰影 +12 · 對比 +8 · 黑點 +4 · 色溫 -20 · 自然飽和 +12 · 清晰度 +8"
     : modernCool
-    ? "自動校正完成 — 強力去黃還原：曝光 +14 · 高光 -26 · 陰影 +22 · 對比 +14 · 黑點 +6 · 色溫 -42 · 自然飽和 +18 · 清晰度 +14"
+    ? "自動校正完成 — 全圖平衡調色：曝光 +6 · 高光 -20 · 陰影 +12 · 對比 +8 · 黑點 +4 · 色溫 -20 · 自然飽和 +12 · 清晰度 +8"
     : "自動校正完成 — 曝光 " + (exp > 0 ? "+" : "") + exp + " · 對比 +" + conProV + " · 白平衡 " + (wp > 0 ? "+" : "") + wp);
 }
 $("btnAutoTune").addEventListener("click", runTuneOnly);
+
+
+
+
+
+
+
 /* ---- Filter page shortcut: 隨機濾鏡 ----
    Picks a random built-in filter (never 原圖， never the current one)
    and routes through the existing selectFilter() path, so the instant
